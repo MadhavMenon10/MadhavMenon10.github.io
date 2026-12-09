@@ -303,6 +303,7 @@ export interface CourseNote {
 }
 
 export const notes: CourseNote[] = [
+  { code: 'PHYS 435',  title: 'Introduction to Algorithms and Models of Computation',        term: 'Fall', year: 2026, pdf: '/notes/CS_374__Intro_to_Algorithms___Models_of_Computation.pdf' },
   { code: 'PHYS 435',  title: 'Electromagnetic Fields I',        term: 'Fall', year: 2026, pdf: '/notes/PHYS_435__Electromagnetic_Fields_I.pdf' },
   { code: 'MATH 461',  title: 'Probability Theory',              term: 'Spring', year: 2026, pdf: '/notes/MATH_461__Probability_Theory.pdf' },
   { code: 'PHYS 325',  title: 'Classical Mechanics I',           term: 'Spring', year: 2026, pdf: '/notes/PHYS_325__Classical_Mechanics_I.pdf' },
