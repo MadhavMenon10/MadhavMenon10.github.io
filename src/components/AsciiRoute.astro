@@ -1,0 +1,118 @@
+---
+/*
+  ASCII map of the moves, in order: Palakkad -> Mumbai -> Singapore ->
+  Chennai -> Urbana. The top is a rough world map; the box over South Asia is
+  blown up in the inset below it, because at world scale Palakkad, Mumbai and
+  Chennai all fall within a couple of character cells of each other.
+
+  Same deal as AsciiGpu and AsciiWell — plain text in a <pre>, no assets, both
+  themes for free. Fixed at 69 columns; keep it that way or the frames stop
+  lining up. The land was rasterised from a real land mask, so the coastlines
+  are roughly right, but the routes are drawn arcs, not great circles.
+
+  `ink` is a colour mask the same shape as `art`: ' ' stays dim, 'r' is a
+  route (accent), 'c' is a city or label (foreground). Edit the two together.
+*/
+
+const art = [
+  "   ..... ...::..:.:...  :::..------.. ...    .....:::::::::.:::......",
+  "...::::::::::::::...::..-''.  ..    :''-.::::::::::::::::::::::::::::",
+  "    .   .:::::::::...-'.  4      ...::.::'-.:::::::::::::::::.  ..   ",
+  "          .::::::::.::..          ::::::::::'-:::::::::::::::.       ",
+  "          Urbana o<:.           .:: ....::::::'-.::::::::::. .       ",
+  "            :::::::             .:::::::.::::+----------+:           ",
+  "             .:: . .           .:::::::::::::|..::::::::|.           ",
+  "               ..:.            :::::::::::::.|  .:   ::.|.           ",
+  "                   .:::..       :::::::::::: |   .   .. | .          ",
+  "                   ::::::..         ::::::.  |       ...|.  ..       ",
+  "                   :::::::::         :::::   +----------+.   ..      ",
+  "                    .::::::          ::::: :      :      .::::.      ",
+  "                     ::::.           ::::  .      :     ::::::::     ",
+  "                    .:::.             :.          :     .:..::::     ",
+  "                    ::.                           :           .    ..",
+  "                                                  :                  ",
+  "                           +----------------------+-----------------+",
+  "                           |    .:::::::::::.....::2::::::::::::::::|",
+  "                           |      .::::::.-':::::''-..::::::::::::::|",
+  "                           |         ::-'::::::::.   -.:::::::::::. |",
+  "1  Palakkad  → Mumbai      |  Mumbai o:::::::::        -.:::::::::. |",
+  "                           |         ^::::::..          .. :::::::::|",
+  "2  Mumbai    → Singapore   |       1  \\::::o Chennai      \\:::::::::|",
+  "                           |           \\::::^.             \\: .:::::|",
+  "3  Singapore → Chennai     |   Palakkad o::.  -            .\\    ::.|",
+  "                           |             . .:  '.          .:\\      |",
+  "4  Chennai   → Urbana, IL  |               ..    '.      .   :\\.    |",
+  "                           |                       -.    .::..:v    |",
+  "                           |                         '-.   .::::o   |",
+  "                           |                            '-----':.   |",
+  "                           |                        3     Singapore |",
+  "                           +----------------------------------------+",
+];
+
+const ink = [
+  "                           rrrrrrrrrr                                ",
+  "                       rrrr          rrrr                            ",
+  "                    rrr   r              rrr                         ",
+  "                   r                        rr                       ",
+  "          ccccccccr                           rrr                    ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                                                     ",
+  "                                            rrrrr  r                 ",
+  "                                         rrr     rrrr                ",
+  "                                       rr            rr              ",
+  "rccccccccccccrccccccc         cccccc c                 rr            ",
+  "                                     r                   r           ",
+  "rccccccccccccrcccccccccc           r  r    c ccccccc      r          ",
+  "                                       r    rr             r         ",
+  "rccccccccccccrcccccccc         cccccccc c     r             r        ",
+  "                                               rr            r       ",
+  "rccccccccccccrccccccccccc                        rr           r      ",
+  "                                                   rr          r     ",
+  "                                                     rrr        c    ",
+  "                                                        rrrrrrr      ",
+  "                                                    r     ccccccccc  ",
+  "                                                                     ",
+];
+
+const CLASS: Record<string, string> = { r: 'a-l2', c: 'a-sm' };
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Wrap each run of same-mask characters in one span. Spans don't affect
+// monospace alignment, so the grid survives.
+const painted = art
+  .map((line, i) => {
+    const mask = ink[i];
+    let out = '';
+    let j = 0;
+    while (j < line.length) {
+      let k = j;
+      while (k < line.length && mask[k] === mask[j]) k++;
+      const run = esc(line.slice(j, k));
+      const cls = CLASS[mask[j]];
+      out += cls ? `<span class="${cls}">${run}</span>` : run;
+      j = k;
+    }
+    return out;
+  })
+  .join('\n');
+---
+
+<figure class="mb-2">
+  <pre class="ascii" role="img" aria-label={
+    'ASCII world map tracing a route in four legs: Palakkad, India to ' +
+    'Mumbai; Mumbai to Singapore; Singapore to Chennai, India; and Chennai ' +
+    'to Urbana, Illinois. A zoomed inset shows the legs within South India ' +
+    'and Southeast Asia.'
+  } set:html={painted} />
+</figure>

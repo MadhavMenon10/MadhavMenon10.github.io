@@ -1,0 +1,13 @@
+---
+import Section from './Section.astro';
+import AsciiRoute from './AsciiRoute.astro';
+
+interface Props {
+  index: string;
+}
+const { index } = Astro.props;
+---
+
+<Section id="journey" title="Journey" index={index}>
+  <AsciiRoute />
+</Section>

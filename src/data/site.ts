@@ -261,6 +261,7 @@ export const site: Site = {
   // There's no Links entry — `links` below renders in the hero instead.
   nav: [
     { label: 'About', href: '#about' },
+    { label: 'Journey', href: '#journey' },
     ...(experience.length ? [{ label: 'Experience', href: '#experience' }] : []),
     { label: 'Projects', href: '#projects' },
     ...(awards.length ? [{ label: 'Awards', href: '#awards' }] : []),
