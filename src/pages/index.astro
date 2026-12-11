@@ -16,13 +16,13 @@ import { experience, awards } from '../data/site';
 // renumber themselves rather than leaving a hole in the sequence.
 const order = [
   'about',
-  'journey',
   ...(experience.length ? ['experience'] : []),
   'projects',
   ...(awards.length ? ['awards'] : []),
   'courses',
   'writing',
   'notes',
+  'journey',
 ];
 const num = Object.fromEntries(
   order.map((id, i) => [id, String(i + 1).padStart(2, '0')])
@@ -32,11 +32,11 @@ const num = Object.fromEntries(
 <Base>
   <Hero />
   <About index={num.about} />
-  <Journey index={num.journey} />
   {experience.length > 0 && <Experience index={num.experience} />}
   <Projects index={num.projects} />
   {awards.length > 0 && <Awards index={num.awards} />}
   <Courses index={num.courses} />
   <Writing index={num.writing} />
   <Notes index={num.notes} />
+  <Journey index={num.journey} />
 </Base>

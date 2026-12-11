@@ -261,13 +261,13 @@ export const site: Site = {
   // There's no Links entry — `links` below renders in the hero instead.
   nav: [
     { label: 'About', href: '#about' },
-    { label: 'Journey', href: '#journey' },
     ...(experience.length ? [{ label: 'Experience', href: '#experience' }] : []),
     { label: 'Projects', href: '#projects' },
     ...(awards.length ? [{ label: 'Awards', href: '#awards' }] : []),
     { label: 'Courses', href: '#courses' },
     { label: 'Writing', href: '#writing' },
     { label: 'Notes', href: '#notes' },
+    { label: 'Journey', href: '#journey' },
   ],
 
   // Rendered as the links row in the hero, above the fold. The resume PDF is
