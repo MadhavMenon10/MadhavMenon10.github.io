@@ -252,7 +252,7 @@ export const site: Site = {
   // Identity is prefilled from the repo owner; everything else is TODO.
   name: 'Madhav Anand Menon',
   role: 'Computer Science & Physics + Mathematics @ UIUC',
-  tagline: 'Researching adaptive runtime systems @ <a href="https://charm.cs.illinois.edu/" target="_blank" rel="noopener noreferrer">Parallel Programming Lab</a><br>Previous SWE Intern @ <a href="https://www.valeo.com/en/" target="_blank" rel="noopener noreferrer">Valeo</a>',
+  tagline: 'Parallelising graph algorithms @ <a href="https://charm.cs.illinois.edu/" target="_blank" rel="noopener noreferrer">Parallel Programming Lab</a><br>Previous SWE Intern @ <a href="https://www.valeo.com/en/" target="_blank" rel="noopener noreferrer">Valeo</a>',
   bio: 'Hi, I\'m Madhav! I am a junior at UIUC. I am interested in GPUs, low-level systems programming, high performance computing, ML/AI, and scientific computing. I\'ve lived in India and Singapore, and now live in the US. I speak five languages (hover over my name in the navbar to see which! Note that I do not formally know Greek, it is rather a homage to all the physics I have studied). I am currently working on parallelising graph algorithms using GraphTyles and the Charm++ runtime at the Parallel Programming Lab at UIUC.',
   email: 'madhavanandmenon@gmail.com',
 
