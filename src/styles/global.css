@@ -209,6 +209,15 @@ body {
 .prose hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--border); }
 .prose img { max-width: 100%; height: auto; border-radius: 6px; }
 .prose strong { font-weight: 600; }
+/* Display equations scroll sideways on narrow screens rather than widening
+   the page. */
+.prose .katex-display {
+  margin: 0 0 1.15rem;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.prose .katex { font-size: 1.05em; }
 .prose table {
   display: block;
   max-width: 100%;

@@ -143,7 +143,7 @@ The strategy itself is deliberately simple, since it was not the focus of the
 project. It buys a fixed size when the spread narrows below a config's threshold
 and nothing is held, and sells once the spread widens back past it. The spread
 is measured in basis points rather than raw cents, since a one-cent spread means
-something very different on a $5 stock than on a $500 one.
+something very different on a \$5 stock than on a \$500 one.
 
 ## Challenges
 
