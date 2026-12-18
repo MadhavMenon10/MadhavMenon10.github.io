@@ -44,7 +44,6 @@ export const experience: ExperienceItem[] = [
   { role: 'Undergraduate Researcher',       org: 'Parallel Programming Lab', period: 'Sep 2026 — Present' },
   { role: 'Software Engineer Intern',       org: 'Valeo',         period: 'Jun — Aug 2026' },
   { role: 'Software Engineer',              org: 'Disruption Lab', period: 'Feb 2026 — Present' },
-  { role: 'LLM Research Intern',            org: 'Algoverse.AI',  period: 'Sep 2025 — May 2026' },
   { role: 'Software Engineer Intern',       org: 'DigiAlert',     period: 'Jun — Aug 2025' },
   { role: 'CS 124 Honours Project Manager', org: 'UIUC',          period: 'Feb 2025 — Present' },
 ];
