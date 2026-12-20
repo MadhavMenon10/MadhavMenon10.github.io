@@ -18,7 +18,9 @@ measurably helps without hurting the other tenants. It must also recognise when
 the right move is to change nothing.
 
 This was our group project for IE 421 (High Frequency Trading Technology) at UIUC
-in Fall 2026, built by Najam Usman, Nathan Yue, Hamza Abbas and me. The
+in Fall 2026, built by Najam Usman, Nathan Yue, Hamza Abbas and me. It is
+complete: the final agent and all six baselines ran live on two AWS testbeds in
+the finals, December 16 to 19. The
 motivation comes from trading: latency-critical services such as order
 gateways, market-data relays and tick stores increasingly run on shared cloud
 hosts, where a noisy neighbour or a bad host setting can push up tail latency
@@ -47,12 +49,19 @@ The models choose what to measure and what to try, while code decides what is
 allowed, how it is measured, and when to stop.
 
 **The Engineer** (an LLM) runs the investigation. It has no shell, only typed
-tools with strict schemas: metric snapshots and time series, 12 fixed read-only
-probes (perf counters, run-queue delay, interrupts, memory and swap, thread
-placement, network, disk and so on), config reads, a knob search, and tools to
-record hypotheses, propose experiments, commit, revert and submit a report. Every
-tool result gets an evidence ID, and every hypothesis and proposal has to cite
-IDs that exist.
+tools with strict schemas: metric snapshots and time series, 13 fixed read-only
+probes (perf counters, run-queue delay, interrupts per CPU, memory, swap, cgroup
+CPU, thread placement, the busiest host threads, network, disk, guest processes,
+application stats and the kernel log), config reads, a knob search, and tools to
+record hypotheses, screen candidate changes cheaply before spending a full
+experiment on one, propose experiments, commit, revert and submit a report.
+Every tool result gets an evidence ID, and every hypothesis and proposal has to
+cite IDs that exist.
+
+At the start of an episode the Engineer gets the goal, the tenants, the limits,
+a 12-window baseline, every knob's current value, and the testbed's healthy
+reference, with the baseline metrics that fall outside the healthy range already
+flagged. It is never told whether a fault exists.
 
 **The Reviewer** (a second LLM) starts with a fresh context for every proposal.
 It sees the goal, the hypothesis, the prediction, the exact changes and the raw
@@ -72,7 +81,11 @@ its own change.
 
 **The guard** (code) watches every window of an experiment and rolls back at
 once if a watched metric is more than 20% worse two windows in a row: the goal,
-the goal tenant's request rate, and the throughput of every busy neighbour. A
+the goal tenant's request rate (so a tenant that stops answering trips it), and
+the throughput of every busy neighbour. A neighbour is judged on the CPU time it
+received, or on its network traffic once it moves at least 50 Mbps, and cache
+misses only trip the guard above what the unchanged control arm already shows.
+Idle tenants are not watched, since a near-zero metric halving is just noise. A
 budget governor caps each episode at 6 experiments, 80 model calls, 30 minutes
 and \$1 of API spend.
 
@@ -105,13 +118,17 @@ a scenario just by comparing against stock values.
 
 Each scenario injects one fault (or none) right after a reset, so the true cause
 is known. A scenario only enters the benchmark after it qualifies on its
-testbed: across 6 randomised blocks of clean, faulted and fixed runs, the fault
-must hurt the goal by at least 3 times the testbed's noise, and a reference fix
-must recover most of the loss. The faults span CPU pinning, cgroup caps, memory
+testbed. Within each of 6 resets, qualification measures the system clean,
+faulted, fixed and clean again, then pools the per-reset differences, so a level
+shift from one reset to the next cancels out. The fault must hurt the goal by at
+least 3 times the testbed's noise (a one-sided 95% bound), and a one-sided t-test
+must show the reference fix recovering more than 75% of the loss. The faults span CPU pinning, cgroup caps, memory
 ballooning, KSM page merging, vhost threads and interrupts landing on t1's CPUs,
 dirty-page limits, and scenarios where the right answer is "outside tuning" or
-"nothing is wrong". They are split into a development set and a held-out set
-that no LLM tuner touched before the finals.
+"nothing is wrong". Of 23 designed scenarios, 11 are dev, 10 held out and 2
+unassigned, and 13 qualified and ran in the finals. The harness refuses a
+held-out scenario for any LLM tuner unless `--final` is passed, so no LLM tuner
+touched one before the finals.
 
 Hyperion ran against six baselines under the same harness, gate, guard, budget
 and scoring: do nothing, reset to stock, an expert static profile, random
@@ -171,5 +188,8 @@ question we have not settled.
 for a production host, and AWS owns C-states, CPU frequency and NIC interrupts,
 so those causes could not be tested at all.
 
-The full report, the 32 logged design decisions, and every episode's audit log
-are in the [repository](https://github.com/MadhavMenon10/hyperion).
+Results are never merged into `main`. Each `results/<session>` branch holds
+every episode's audit log, metrics windows and transcripts, and Nathan built a
+single-file dashboard for browsing them. The full report, the 32 logged design
+decisions, and the map from every result to its commit and results branch are in
+the [repository](https://github.com/MadhavMenon10/hyperion).
