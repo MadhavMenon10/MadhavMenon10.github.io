@@ -1,6 +1,6 @@
 ---
 title: "Hyperion"
-description: "An LLM agent that does a performance engineer's job on a shared KVM host: it diagnoses a tenant's slowdown, tests each fix in a calibrated A/B experiment, and keeps only what helps without hurting the neighbours."
+description: "An LLM-based agent that investigates performance slowdowns on a shared KVM host, identifies their causes, and tests potential fixes through controlled A/B experiments. It verifies that each change actually improves performance without degrading the experience of other tenants."
 tags: ["Python", "Go", "KVM", "AWS"]
 github: "https://github.com/MadhavMenon10/hyperion"
 image: "/projects/hyperion.png"
