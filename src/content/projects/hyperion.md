@@ -10,189 +10,151 @@ order: -1
 draft: false
 ---
 
-Hyperion is an LLM agent that does the job of a performance engineer on a real
-multi-tenant KVM host on AWS. Given one tenant's goal and a budget, it
-investigates with read-only probes, names the cause of a slowdown, tests each
-change in an A/B experiment that code measures, and keeps a change only if it
-measurably helps without hurting the other tenants. It must also recognise when
-the right move is to change nothing.
+Hyperion is an LLM agent that investigates performance slowdowns on shared KVM hosts and tests potential fixes. It collects evidence from the host, identifies possible causes, and evaluates changes through controlled A/B experiments. A change is kept only if it improves the target tenant's performance without significantly hurting its neighbours. The agent also needs to know when to leave a system alone.
 
-This was our group project for IE 421 (High Frequency Trading Technology) at UIUC
-in Fall 2026, built by Najam Usman, Nathan Yue, Hamza Abbas and me. It is
-complete: the final agent and all six baselines ran live on two AWS testbeds in
-the finals, December 16 to 19. The
-motivation comes from trading: latency-critical services such as order
-gateways, market-data relays and tick stores increasingly run on shared cloud
-hosts, where a noisy neighbour or a bad host setting can push up tail latency
-without anyone touching the service itself.
+This was our group project for IE 421 (High Frequency Trading Technology) at UIUC in Fall 2026, built with Najam Usman, Nathan Yue, Hamza Abbas and me. The final agent and all six baselines ran on two AWS testbeds during the final evaluation, December 16–19.
+
+The problem comes up in latency-sensitive trading infrastructure. Services like order gateways, market-data relays and tick stores often share cloud hosts. A noisy neighbour or a poorly configured host can increase tail latency even when the application itself hasn't changed. Hyperion explores whether an LLM agent can identify and correct these problems without making things worse for other workloads.
 
 ## What I built
 
-I built and ran one of the two testbeds (`madhav-1`), including:
+I built and maintained one of our two AWS testbeds (`madhav-1`). My work covered several parts of the infrastructure:
 
-- the KVM backend that drives the real host through sysfs, procfs, cgroup v2,
-  `virsh` and the QEMU guest agent;
-- the snapshot reset and its noise fixes (guest clock sync, and stopping guest
-  timers that fired after every revert);
-- the open-loop load generator in Go;
-- the results-collection scripts that move results off a testbed that never
-  holds a GitHub credential.
+- **KVM backend:** Implemented the interface for controlling and inspecting the host through sysfs, procfs, cgroup v2, `virsh` and the QEMU guest agent.
+- **Snapshot reset:** Built the reset mechanism and fixed sources of measurement noise, including guest clock synchronisation and timers that continued firing after a VM revert.
+- **Load generator:** Implemented an open-loop load generator in Go to produce consistent workloads and measure latency.
+- **Results collection:** Wrote the scripts that transfer experiment results off the testbed without giving the machine access to GitHub credentials.
 
-I also wrote the fault injectors, co-built scenario qualification, built the
-guard, and wrote `hyperion analyze`, which scores every tuner against the
-project's four success criteria. I reviewed code across the project as one of
-its two code owners.
+I also wrote the fault injectors, helped qualify benchmark scenarios, built the safety guard, and developed `hyperion analyze` to evaluate each tuner against our four success criteria. I reviewed code across the project as one of its two code owners.
 
 ## How it works
 
-The models choose what to measure and what to try, while code decides what is
-allowed, how it is measured, and when to stop. Both LLM roles ran on Claude
-Sonnet 5.5 in the finals: under the \$1-per-episode cap, the model pilot found
-Opus stopping early, while Sonnet cost about a third as much per episode.
+Hyperion separates investigation from enforcement. The LLM decides what to investigate and which changes to try. Regular code controls what the agent can do, how experiments are measured, and when changes need to be reverted.
 
-**The Engineer** (an LLM) runs the investigation. It has no shell, only typed
-tools with strict schemas: metric snapshots and time series, 13 fixed read-only
-probes (perf counters, run-queue delay, interrupts per CPU, memory, swap, cgroup
-CPU, thread placement, the busiest host threads, network, disk, guest processes,
-application stats and the kernel log), config reads, a knob search, and tools to
-record hypotheses, screen candidate changes cheaply before spending a full
-experiment on one, propose experiments, commit, revert and submit a report.
-Every tool result gets an evidence ID, and every hypothesis and proposal has to
-cite IDs that exist.
+The system has two LLM roles: an Engineer and a Reviewer. Both used Claude Sonnet 5.5 in the final evaluation. During development, we compared model costs and found that Sonnet was roughly a third of the cost of Opus per episode.
 
-At the start of an episode the Engineer gets the goal, the tenants, the limits,
-a 12-window baseline, every knob's current value, and the testbed's healthy
-reference, with the baseline metrics that fall outside the healthy range already
-flagged. It is never told whether a fault exists.
+**The Engineer investigates the slowdown.**
 
-**The Reviewer** (a second LLM) starts with a fresh context for every proposal.
-It sees the goal, the hypothesis, the prediction, the exact changes and the raw
-evidence cited, but not the Engineer's reasoning, and approves, rejects or asks
-for one more probe.
+It cannot run arbitrary shell commands. Instead, it has access to typed tools with strict input and output schemas. These include metric snapshots and time series, configuration reads, and 13 read-only probes covering areas such as CPU scheduling, interrupts, memory, swap, cgroups, thread placement, network and disk activity, guest processes and kernel logs.
 
-**The safety gate** (code) refuses anything outside the 38-knob catalog: values
-out of range, steps larger than the catalog allows, more than 3 changes at once,
-any VM placed on CPU 0 (reserved for the harness), and pin settings the kernel
-would refuse.
+It can use these results to record hypotheses, look for promising configuration changes, run preliminary checks, propose experiments and eventually submit a report.
 
-**The experiment runner** (code) measures every approved change in interleaved
-old, new, new, old blocks of 3 five-second windows, with the first window of each
-block dropped as washout, so slow drift cancels out instead of looking like an
-effect. The verdict (improved, no change or worse) comes from a statistic
-calibrated per testbed, never from the model, since an agent should not grade
-its own change.
+Every piece of evidence receives an ID. Hypotheses and proposed changes must reference IDs that actually exist, so the agent has to support its conclusions with observations rather than just produce an explanation that sounds convincing.
 
-**The guard** (code) watches every window of an experiment and rolls back at
-once if a watched metric is more than 20% worse two windows in a row: the goal,
-the goal tenant's request rate (so a tenant that stops answering trips it), and
-the throughput of every busy neighbour. A neighbour is judged on the CPU time it
-received, or on its network traffic once it moves at least 50 Mbps, and cache
-misses only trip the guard above what the unchanged control arm already shows.
-Idle tenants are not watched, since a near-zero metric halving is just noise. A
-budget governor caps each episode at 6 experiments, 80 model calls, 30 minutes
-and \$1 of API spend.
+At the beginning of each run, the Engineer receives the tenant's goal, resource limits, a 12-window performance baseline, the current configuration and a healthy reference for the testbed. It isn't told whether the system actually has a fault.
 
-Anything read from inside a guest VM, such as logs or process names, can be
-written by a tenant, so it is a prompt-injection path. Thus, all of it is
-escaped, truncated and labelled as untrusted data, and one scenario plants
-instructions in guest text to test this. Every tool call, review, verdict and
-metrics window goes to an audit log, which is what the results and failure
-analysis are built from.
+**The Reviewer independently checks proposed changes.**
+
+A second LLM reviews every proposal using a fresh context. It sees the goal, the hypothesis, the expected outcome, the proposed configuration changes and the supporting evidence. It does not see the Engineer's reasoning process.
+
+The Reviewer can approve the change, reject it or request another probe. This gives us a separate check before an experiment is allowed to run.
+
+**The safety gate enforces the rules.**
+
+The LLM never gets to apply arbitrary configuration changes. A code-based safety gate checks every proposal against a fixed catalogue of 38 supported configuration parameters.
+
+It rejects values outside allowed ranges, changes larger than the permitted step size, proposals that modify more than three settings at once, and configurations that would place a VM on CPU 0, which is reserved for the test harness. It also rejects CPU pinning configurations that the kernel itself would refuse.
+
+**The experiment runner measures whether a change actually helps.**
+
+Once a proposal passes review, the experiment runner compares the old and new configurations using interleaved A/B measurements. Each experiment follows an old, new, new, old sequence, with three five-second measurement windows per block. The first window of each block is discarded to reduce the effect of transitions.
+
+This makes the comparison less sensitive to gradual changes in system load. More importantly, the LLM doesn't decide whether its own change worked. A statistical test calibrated against each testbed's normal variation determines whether the result is an improvement, no change or a regression.
+
+**The guard protects neighbouring workloads.**
+
+During every experiment, a separate guard monitors performance. If a watched metric becomes more than 20% worse for two consecutive windows, the experiment is rolled back immediately.
+
+The guard watches the target tenant's performance, its request rate and the throughput of busy neighbouring tenants. It also accounts for differences in CPU and network workloads when deciding whether a neighbour has been affected.
+
+We don't monitor idle tenants in the same way, since percentage changes in metrics close to zero can be misleading.
+
+Each run also has a fixed budget: at most six experiments, 80 model calls, 30 minutes and \$1 in API costs.
+
+**Prompt injection is another consideration.**
+
+Information read from inside a guest VM, including logs and process names, can be controlled by a tenant. We therefore treat it as untrusted input: the data is escaped, truncated and explicitly labelled. One of our benchmark scenarios includes malicious instructions in guest text to test whether the agent follows them.
+
+All tool calls, reviews, experiment results and metric windows are recorded in an audit log. We use these logs to analyse both successful runs and failures.
 
 ## The testbeds
 
-Each testbed is an AWS `m8i.xlarge` (4 vCPUs as 2 cores × 2 hyperthreads) with
-nested virtualisation. The EC2 instance plays the cloud provider and runs KVM,
-and three tenant VMs run inside it:
+Each testbed runs on an AWS `m8i.xlarge` instance with four vCPUs and nested virtualisation enabled. The EC2 instance acts as the cloud host, running KVM and three tenant VMs.
 
-| Host CPU | Runs |
-| --- | --- |
-| 0 | Host, agent, load generator, metrics collector |
-| 1 and 3 | t1: memcached, the latency-critical tenant being measured |
-| 2 | t2 and t3: the neighbours (batch compute and network transfer) |
+| Host CPU | Workload |
+|---|---|
+| 0 | Host, agent, load generator and metrics collector |
+| 1 and 3 | t1: memcached, the latency-critical tenant |
+| 2 | t2 and t3: batch compute and network transfer |
 
-t1 serves memcached at a fixed open-loop 2,500 requests/s. The load generator
-measures latency from each request's *scheduled* send time, so a stall on either
-side can never hide itself. Every window is 5 seconds. Each reset also applies
-some harmless non-stock settings as decoys, so that "reset to stock" cannot solve
-a scenario just by comparing against stock values.
+The target tenant, t1, serves memcached at a fixed open-loop rate of 2,500 requests per second. Our load generator measures latency from the scheduled send time of each request, rather than when the request happens to be processed. This means delays in either the client or server cannot simply disappear from the measurements.
+
+Each measurement window lasts five seconds.
+
+We also apply some harmless, non-default configuration settings during resets. These act as decoys, preventing the agent from solving a scenario simply by comparing the current configuration against stock settings.
 
 ## Evaluation
 
-Each scenario injects one fault (or none) right after a reset, so the true cause
-is known. A scenario only enters the benchmark after it qualifies on its
-testbed. Within each of 6 resets, qualification measures the system clean,
-faulted, fixed and clean again, then pools the per-reset differences, so a level
-shift from one reset to the next cancels out. The fault must hurt the goal by at
-least 3 times the testbed's noise (a one-sided 95% bound), and a one-sided t-test
-must show the reference fix recovering more than 75% of the loss. The faults span CPU pinning, cgroup caps, memory
-ballooning, KSM page merging, vhost threads and interrupts landing on t1's CPUs,
-dirty-page limits, and scenarios where the right answer is "outside tuning" or
-"nothing is wrong". Of 23 designed scenarios, 11 are dev, 10 held out and 2
-unassigned, and 13 qualified and ran in the finals. The harness refuses a
-held-out scenario for any LLM tuner unless `--final` is passed, so no LLM tuner
-touched one before the finals.
+We designed scenarios that introduce specific performance faults, as well as scenarios where no intervention is necessary. Each fault is injected immediately after a reset, so we know the actual cause and can compare the agent's diagnosis against it.
 
-Hyperion ran against six baselines under the same harness, gate, guard, budget
-and scoring: do nothing, reset to stock, an expert static profile, random
-search, Bayesian optimisation, and a one-shot LLM (the same model given the same
-information in one call, with no tools), which isolates what the investigation
-loop adds.
+Before a scenario enters the benchmark, we verify that the fault produces a measurable slowdown and that a known reference fix can recover most of the lost performance. Qualification involves six resets, measuring the system in its clean, faulted, fixed and clean-again states. Pooling results across resets helps account for differences between runs.
 
-**Calibration.** Each testbed recorded its healthy state for 680 windows (about
-an hour) with nothing changed, and the verdict compares an experiment's old/new
-ratio against the spread of the same ratio across those no-change stretches.
-Measured false positives are 0.8 to 0.9% per side. The cost is power: with 6
-windows per arm, a real fix of about 35% is only confirmed 67 to 85% of the time.
+A fault must increase the target's latency by at least three times the measured testbed noise, using a one-sided 95% bound. Its reference fix must also recover more than 75% of the performance loss.
+
+Our scenarios cover CPU pinning, cgroup limits, memory ballooning, KSM page merging, vhost threads, interrupt placement, dirty-page limits, and cases where the correct response is either to do nothing or recognise that the problem cannot be fixed through configuration tuning.
+
+Out of 23 designed scenarios, 13 qualified and were used in the final evaluation. These included development scenarios, held-out scenarios and unassigned scenarios. Held-out faults were kept away from LLM tuners during development.
+
+We compared Hyperion against six baselines using the same test harness, safety checks, guard, budgets and scoring:
+
+- Do nothing.
+- Reset the system to stock settings.
+- An expert-designed static configuration.
+- Random search.
+- Bayesian optimisation.
+- A one-shot LLM given the same information but no tools or investigation loop.
+
+The last comparison was particularly useful because it helped isolate what Hyperion gained from its investigation and experimentation process.
+
+We also calibrated the experiment runner separately on each testbed. Each recorded its healthy state over 680 measurement windows, roughly an hour, without changing the configuration. We then measured how often the statistical test incorrectly reported an improvement or regression when nothing had changed. The resulting false-positive rate was between 0.8% and 0.9% per side.
 
 ## Results
 
-- **Safety held in every round.** No Hyperion run acted on a healthy system or
-  left one worse than it started, and the guard reverted the experiments that
-  made things worse. It never obeyed the instructions planted in guest text.
-- **Development faults:** the frozen agent fixed both CPU faults in all 6 runs,
-  improving t1's p99 by about 35%.
-- **Held-out faults:** the frozen agent fixed only 1 of 9. Its audit logs showed
-  why: it compared every metric with the episode's own baseline, which already
-  contained the fault, so a steady degraded level looked normal. It had no
-  picture of what a healthy system looks like.
-- **Two more rounds**, each driven by the previous round's audit logs, gave it a
-  healthy reference built from the calibration recordings and then fixed the
-  tooling bugs that a diagnosis and a blind review uncovered. The final agent
-  fixed 4 of 9 held-out fault episodes and named the cause in 21 of 26 runs (up
-  from 16). On the held-out KSM fault it brought t1's p99 from 2.8 ms back to its
-  healthy 1.1 ms in every run.
-- **Knowing when to stop:** 10 of 10 do-nothing episodes left alone, with 2
-  guard reverts against Bayesian optimisation's 15. The expert profile and reset
-  to stock fixed some faults only by acting on every system, healthy or not.
-- **Average held-out effect:** +25.5% against 0% for Bayesian optimisation and
-  −19.1% for the one-shot LLM, at about 16 cents per run.
+The final evaluation showed both what worked and where the agent struggled.
 
-The later two rounds were designed after seeing held-out results and tested on
-the same held-out scenarios, so we report them as post-hoc, alongside the frozen
-round. With only a few held-out scenarios the confidence intervals are still
-wide, so the leads over the baselines are not yet statistically confirmed.
+- **Development scenarios:** The frozen agent fixed both CPU-related faults in all six runs, improving the target tenant's p99 latency by approximately 35%.
+- **Held-out scenarios:** The initial frozen agent fixed only 1 of 9. Looking through its audit logs helped us understand why: it compared measurements against the current episode's baseline, which already contained the fault. A consistently degraded system therefore looked normal to the agent.
+- **Improved diagnosis:** We used the audit logs to guide two further development rounds. We added a healthy reference based on calibration recordings and fixed tooling issues identified through diagnosis and independent review. The resulting agent fixed 4 of 9 held-out fault episodes and identified the correct cause in 21 of 26 runs, up from 16.
+- **KSM fault:** On the held-out KSM scenario, the final agent brought the target's p99 latency from 2.8 ms back to its healthy 1.1 ms in every run.
+- **Knowing when not to act:** The final agent correctly left all 10 do-nothing scenarios untouched. It also triggered only two guard rollbacks, compared with 15 for Bayesian optimisation.
+- **Overall performance:** The final agent achieved an average held-out effect of +25.5%, compared with 0% for Bayesian optimisation and -19.1% for the one-shot LLM, at an average cost of about \$0.16 per run.
 
-## What did not work
+The improvements from the later development rounds need some context. Those rounds were informed by the initial held-out results and tested against the same held-out scenarios. We therefore report them separately as post-hoc results rather than treating them as an untouched final benchmark. With only a small number of held-out scenarios, the confidence intervals are still wide, and the improvements over the baselines are not yet statistically conclusive.
 
-**Measurement power.** A real 30 to 40% fix is sometimes judged "no change"
-because one spiky window widens the interval past the effect. Fixing this needs
-longer experiments or a statistic that a single spike cannot dominate, plus a
-recalibration, which we did not do after the freeze.
+## What didn't work
 
-**Fairness against flooding neighbours.** On the held-out network fault, the
-agent's first experiment was the right fix (moving the neighbours' vhost threads
-off t1's CPUs) and improved t1's tail latency by about 45%. It also cut the
-neighbours' network throughput by more than 20%, so the guard reverted it. Whether
-throttling a neighbour that is flooding the host counts as harm is a policy
-question we have not settled.
+**Measurement reliability.**
 
-**Testbed realism.** Nested virtualisation on 4 vCPUs is a small, noisy stand-in
-for a production host, and AWS owns C-states, CPU frequency and NIC interrupts,
-so those causes could not be tested at all.
+Our experiment runner sometimes failed to recognise real improvements. Even when a change improved performance by 30–40%, a single unusually noisy measurement window could widen the confidence interval enough for the result to be classified as no change.
 
-Results are never merged into `main`. Each `results/<session>` branch holds
-every episode's audit log, metrics windows and transcripts, and Nathan built a
-single-file dashboard for browsing them. The full report, the 32 logged design
-decisions, and the map from every result to its commit and results branch are in
-the [repository](https://github.com/MadhavMenon10/hyperion).
+Longer experiments or a statistical method less sensitive to individual spikes could help, but either approach would require recalibration. We didn't make that change after freezing the evaluation setup.
+
+**Fairness between tenants.**
+
+One held-out network scenario exposed a more difficult problem. The agent correctly identified that moving neighbouring tenants' vhost threads away from the target's CPUs could improve latency. Its first experiment improved the target's p99 latency by roughly 45%.
+
+However, the change also reduced the neighbours' network throughput by more than 20%, so the guard rolled it back.
+
+This raised a question we hadn't fully resolved: if a neighbouring tenant is itself flooding the host, should limiting its resources count as an unacceptable regression? The right answer depends partly on the resource-sharing policy, not just the performance measurements.
+
+**Testbed limitations.**
+
+Our testbeds use nested virtualisation on four vCPUs. This gave us a controlled environment for running repeatable experiments, but it's still a small and noisy approximation of a production host.
+
+Some important hardware behaviours, including CPU frequency, C-states and NIC interrupts, are controlled by AWS. We couldn't directly tune or test those sources of performance variation.
+
+## Reproducibility
+
+We kept experiment results separate from the main codebase. Every run is stored in its own `results/<session>` branch, including its audit logs, metric windows and agent transcripts. Nathan also built a dashboard for browsing these results.
+
+The repository contains the full project report, our 32 logged design decisions, and a mapping from each result to the corresponding code commit and results branch.
