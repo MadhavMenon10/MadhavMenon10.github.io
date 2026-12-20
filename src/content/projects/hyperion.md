@@ -12,7 +12,7 @@ draft: false
 
 Hyperion is an LLM agent that investigates performance slowdowns on shared KVM hosts and tests potential fixes. It collects evidence from the host, identifies possible causes, and evaluates changes through controlled A/B experiments. A change is kept only if it improves the target tenant's performance without significantly hurting its neighbours. The agent also needs to know when to leave a system alone.
 
-This was our group project for IE 421 (High Frequency Trading Technology) at UIUC in Fall 2026, built with Najam Usman, Nathan Yue, Hamza Abbas and me. The final agent and all six baselines ran on two AWS testbeds during the final evaluation, December 16–19.
+This was our group project for IE 421 (High Frequency Trading Technology) at UIUC in Fall 2026, built by Najam Usman, Nathan Yue, Hamza Abbas and me. The final agent and all six baselines ran on two AWS testbeds during the final evaluation, December 16–19.
 
 The problem comes up in latency-sensitive trading infrastructure. Services like order gateways, market-data relays and tick stores often share cloud hosts. A noisy neighbour or a poorly configured host can increase tail latency even when the application itself hasn't changed. Hyperion explores whether an LLM agent can identify and correct these problems without making things worse for other workloads.
 
@@ -103,7 +103,7 @@ A fault must increase the target's latency by at least three times the measured 
 
 Our scenarios cover CPU pinning, cgroup limits, memory ballooning, KSM page merging, vhost threads, interrupt placement, dirty-page limits, and cases where the correct response is either to do nothing or recognise that the problem cannot be fixed through configuration tuning.
 
-Out of 23 designed scenarios, 13 qualified and were used in the final evaluation. These included development scenarios, held-out scenarios and unassigned scenarios. Held-out faults were kept away from LLM tuners during development.
+Out of 23 designed scenarios, 13 qualified and were used in the final evaluation. These were 7 development and 6 held-out scenarios. Held-out faults were kept away from LLM tuners during development.
 
 We compared Hyperion against six baselines using the same test harness, safety checks, guard, budgets and scoring:
 
@@ -126,7 +126,7 @@ The final evaluation showed both what worked and where the agent struggled.
 - **Held-out scenarios:** The initial frozen agent fixed only 1 of 9. Looking through its audit logs helped us understand why: it compared measurements against the current episode's baseline, which already contained the fault. A consistently degraded system therefore looked normal to the agent.
 - **Improved diagnosis:** We used the audit logs to guide two further development rounds. We added a healthy reference based on calibration recordings and fixed tooling issues identified through diagnosis and independent review. The resulting agent fixed 4 of 9 held-out fault episodes and identified the correct cause in 21 of 26 runs, up from 16.
 - **KSM fault:** On the held-out KSM scenario, the final agent brought the target's p99 latency from 2.8 ms back to its healthy 1.1 ms in every run.
-- **Knowing when not to act:** The final agent correctly left all 10 do-nothing scenarios untouched. It also triggered only two guard rollbacks, compared with 15 for Bayesian optimisation.
+- **Knowing when not to act:** The final agent correctly left all 10 do-nothing episodes untouched. It also triggered only two guard rollbacks, compared with 15 for Bayesian optimisation.
 - **Overall performance:** The final agent achieved an average held-out effect of +25.5%, compared with 0% for Bayesian optimisation and -19.1% for the one-shot LLM, at an average cost of about \$0.16 per run.
 
 The improvements from the later development rounds need some context. Those rounds were informed by the initial held-out results and tested against the same held-out scenarios. We therefore report them separately as post-hoc results rather than treating them as an untouched final benchmark. With only a small number of held-out scenarios, the confidence intervals are still wide, and the improvements over the baselines are not yet statistically conclusive.
