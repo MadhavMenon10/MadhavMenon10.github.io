@@ -46,7 +46,9 @@ its two code owners.
 ## How it works
 
 The models choose what to measure and what to try, while code decides what is
-allowed, how it is measured, and when to stop.
+allowed, how it is measured, and when to stop. Both LLM roles ran on Claude
+Sonnet 5.5 in the finals: under the \$1-per-episode cap, the model pilot found
+Opus stopping early, while Sonnet cost about a third as much per episode.
 
 **The Engineer** (an LLM) runs the investigation. It has no shell, only typed
 tools with strict schemas: metric snapshots and time series, 13 fixed read-only
@@ -74,7 +76,8 @@ any VM placed on CPU 0 (reserved for the harness), and pin settings the kernel
 would refuse.
 
 **The experiment runner** (code) measures every approved change in interleaved
-old, new, new, old blocks, so slow drift cancels out instead of looking like an
+old, new, new, old blocks of 3 five-second windows, with the first window of each
+block dropped as washout, so slow drift cancels out instead of looking like an
 effect. The verdict (improved, no change or worse) comes from a statistic
 calibrated per testbed, never from the model, since an agent should not grade
 its own change.
