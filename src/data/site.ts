@@ -306,7 +306,7 @@ export const notes: CourseNote[] = [
   { code: 'PHYS 435',  title: 'Electromagnetic Fields I',        term: 'Fall', year: 2026, pdf: '/notes/PHYS_435__Electromagnetic_Fields_I.pdf' },
   { code: 'PHYS 325',  title: 'Classical Mechanics I',           term: 'Spring', year: 2026, pdf: '/notes/PHYS_325__Classical_Mechanics_I.pdf' },
   { code: 'MATH 461',  title: 'Probability Theory',              term: 'Spring', year: 2026, pdf: '/notes/MATH_461__Probability_Theory.pdf' },
-  {code: 'MATH 442'}, title: 'Introduction to Partial Differential Equations', term: 'Spring', year: 2026, pdf: '/notes/Math 442 Introduction to Partial Differential Equations Course Notes.pdf'},
+  { code: 'MATH 442', title: 'Introduction to Partial Differential Equations', term: 'Spring', year: 2026, pdf: '/notes/Math 442 Introduction to Partial Differential Equations Course Notes.pdf' },
   { code: 'MATH 441',  title: 'Differential Equations',          term: 'Fall',   year: 2025, pdf: '/notes/Math_441_Differential_Equations.pdf' },
   { code: 'MATH 416H', title: 'Honours Abstract Linear Algebra', term: 'Fall',   year: 2025, pdf: '/notes/MATH_416H_Notes.pdf' },
   { code: 'MATH 314H',  title: 'Honours Introduction to Higher Mathematics',                    term: 'Spring', year: 2025, pdf: '/notes/MATH_314_Notes.pdf' },
