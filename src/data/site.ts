@@ -41,10 +41,14 @@ export interface ExperienceItem {
 // Newest first, by start date.
 export const experience: ExperienceItem[] = [
   // { role: 'Software Engineer (via Disruption Lab)', org: 'Google', period: 'Sep 2026 — Present' },
-  { role: 'Undergraduate Researcher',       org: 'Parallel Programming Lab', period: 'Sep 2026 — Present' },
-  { role: 'Software Engineer Intern',       org: 'Valeo',         period: 'Jun — Aug 2026' },
-  { role: 'Software Engineer',              org: 'Disruption Lab', period: 'Feb 2026 — Present' },
-  { role: 'Software Engineer Intern',       org: 'DigiAlert',     period: 'Jun — Aug 2025' },
+  { role: 'Undergraduate Researcher',       org: 'Parallel Programming Lab', period: 'Sep 2026 — Present',
+    description: 'Graph algorithms in Charm++ and GraphTyles on up to 4.8M vertices. 14x speedup on 32 PEs.' },
+  { role: 'Software Engineer Intern',       org: 'Valeo',         period: 'Jun — Aug 2026',
+    description: 'Extended Kalman Filter for IMU and GPS fusion. Cut pitch error by 37%.' },
+  { role: 'Software Engineer',              org: 'Disruption Lab', period: 'Feb 2026 — Present',
+    description: 'RAG pipeline and skill extractor for 100+ courses. Cut manual tagging effort by 98%.' },
+  { role: 'Software Engineer Intern',       org: 'DigiAlert',     period: 'Jun — Aug 2025',
+    description: 'CloudTrail ingestion pipeline and security dashboard. Cut CSPM tooling costs by 45%.' },
   { role: 'CS 124 Honours Project Manager', org: 'UIUC',          period: 'Feb 2025 — Present' },
 ];
 
@@ -252,23 +256,21 @@ export const site: Site = {
   name: 'Madhav Anand Menon',
   role: 'Computer Science & Physics + Mathematics @ UIUC',
   tagline: 'Parallelising graph algorithms @ <a href="https://charm.cs.illinois.edu/" target="_blank" rel="noopener noreferrer">Parallel Programming Lab</a><br>Previous SWE Intern @ <a href="https://www.valeo.com/en/" target="_blank" rel="noopener noreferrer">Valeo</a>',
-  bio: 'Hi, I\'m Madhav! I am a junior at UIUC. I am interested in GPUs, low-level systems programming, high performance computing, ML/AI, and scientific computing. I\'ve lived in India and Singapore, and now live in the US. I speak five languages (hover over my name in the navbar to see which! Note that I do not formally know Greek, it is rather a homage to all the physics I have studied). I am currently working on parallelising graph algorithms using GraphTyles and the Charm++ runtime at the Parallel Programming Lab at UIUC.',
+  bio: 'Hi, I\'m Madhav! I am a junior at UIUC interested in GPUs, low-level systems programming, high performance computing, ML/AI, and scientific computing. I\'ve lived in India and Singapore, and now live in the US. I speak five languages (hover over my name to see which! I don\'t formally know Greek, it\'s a homage to all the physics I have studied).',
   email: 'madhavanandmenon@gmail.com',
 
-  // Single-page anchor navigation. Experience and Awards drop out of the nav
-  // while their lists are empty, so a link never points at a hidden section.
-  // There's no Links entry — `links` below renders in the hero instead.
+  // Section links: the sidebar on the home page, the top bar elsewhere.
+  // Experience and Awards drop out while their lists are empty, so a link never
+  // points at a hidden section. Course notes sit beside their courses.
   nav: [
-    { label: 'About', href: '#about' },
     ...(experience.length ? [{ label: 'Experience', href: '#experience' }] : []),
     { label: 'Projects', href: '#projects' },
     ...(awards.length ? [{ label: 'Awards', href: '#awards' }] : []),
     { label: 'Courses', href: '#courses' },
     { label: 'Writing', href: '#writing' },
-    { label: 'Notes', href: '#notes' },
   ],
 
-  // Rendered as the links row in the hero, above the fold. The resume PDF is
+  // Rendered as the links row in the sidebar. The resume PDF is
   // served from /public.
   links: [
     { label: 'Resume', href: '/Madhav_Anand_Menon_Resume.pdf', external: true },
@@ -279,9 +281,10 @@ export const site: Site = {
 };
 
 /* ===========================================================================
-   Course notes (Notes.astro).
-   One entry per course. The card links its title to the notes PDF in /public
-   when `pdf` is set; courses without a PDF render as "coming soon".
+   Course notes (Courses.astro).
+   One entry per course. Each is matched to its course above by code, ignoring
+   spaces and a trailing H, and shows as a "Notes" link beside it. Notes that
+   match no course are listed under the section.
 =========================================================================== */
 export interface CourseNote {
   /** Course code / name, e.g. "MATH 241". */

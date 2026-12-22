@@ -1,6 +1,8 @@
 ---
 title: "GPU Visualiser"
 description: "An interactive, zoomable floorplan of eight GPU dies from NVIDIA, AMD, and Intel, where every block is documented from the vendor's own architecture whitepaper."
+summary: "Zoomable floorplans of GPU dies, documented from vendor whitepapers."
+result: "Eight dies from NVIDIA, AMD and Intel."
 tags: ["TypeScript", "React", "D3"]
 github: "https://github.com/MadhavMenon10/GPU-Visualiser"
 link: "https://madhavmenon10.github.io/gpu-visualiser/"

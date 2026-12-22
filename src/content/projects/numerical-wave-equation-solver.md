@@ -1,6 +1,8 @@
 ---
 title: "Numerical Wave Equation Solver"
 description: "A C++ solver for the 1+1D scalar wave equation with second- and fourth-order finite-difference stencils and RK4 time stepping, verified against the exact solution."
+summary: "C++ solver for the 1+1D scalar wave equation with finite-difference stencils and RK4."
+result: "Verified against the exact solution."
 tags: ["C++", "Python", "CMake"]
 github: "https://github.com/MadhavMenon10/numrel-wave-evolution"
 image: "/projects/numerical-wave-equation-solver.png"

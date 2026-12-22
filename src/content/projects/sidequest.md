@@ -1,6 +1,8 @@
 ---
 title: "SideQuest"
 description: "A Chrome extension that turns any highlighted passage in a Claude reply into its own side chat, so follow-up questions never derail the main conversation."
+summary: "Chrome extension that opens a side chat from any highlighted passage in a Claude reply."
+result: "On the Chrome Web Store."
 tags: ["JavaScript", "CSS", "HTML"]
 link: "https://chromewebstore.google.com/detail/sidequest/hgkkigjjnbjfbplckakbldnadnmepefm"
 linkLabel: "Chrome Web Store"

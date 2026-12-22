@@ -16,7 +16,7 @@ const { index } = Astro.props;
 ---
 
 <Section id="projects" title="Projects" index={index}>
-  <ul class="flex flex-col">
+  <ul class="grid gap-x-8 gap-y-8 sm:grid-cols-2">
     {projects.map((project) => <ProjectCard project={project} />)}
   </ul>
 </Section>

@@ -9,6 +9,8 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Home page: the sidebar replaces the top bar and the content runs wide. */
+  home?: boolean;
 }
 
 const {
@@ -16,13 +18,14 @@ const {
   description =
     'Madhav Anand Menon — Computer Science & Physics + Mathematics at UIUC. ' +
     'GPU programming, high performance computing, and scientific computing.',
+  home = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" style={home ? '--nav-h: 0rem' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,10 +65,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
   </head>
   <body class="bg-bg text-fg">
     <a class="skip-link" href="#main">Skip to content</a>
-    <Nav />
-    <main id="main" class="mx-auto w-full max-w-2xl px-5 pb-24 pt-10 sm:px-6 sm:pt-14">
-      <slot />
-    </main>
-    <Footer />
+    {
+      home ? (
+        <slot />
+      ) : (
+        <>
+          <Nav />
+          <main id="main" class="mx-auto w-full max-w-2xl px-5 pb-24 pt-10 sm:px-6 sm:pt-14">
+            <slot />
+          </main>
+          <Footer class="mx-auto w-full max-w-2xl px-5 pb-16 sm:px-6" />
+        </>
+      )
+    }
   </body>
 </html>

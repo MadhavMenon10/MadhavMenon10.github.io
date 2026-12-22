@@ -15,15 +15,15 @@ interface Props {
 const { id, title, index } = Astro.props;
 ---
 
-<section id={id} class="mt-14 sm:mt-20">
+<section id={id} class="mt-12 first:mt-0 lg:mt-16">
   <h2
-    class="border-b border-border pb-4 font-mono text-[0.9rem] font-bold uppercase tracking-[0.12em] text-fg"
+    class="border-b border-border pb-3 font-mono text-[0.9rem] font-bold uppercase tracking-[0.12em] text-fg"
   >
     <span class="font-medium text-fg-dim">{index}.</span>
     {title}
   </h2>
 
-  <div class="mt-7">
+  <div class="mt-5">
     <slot />
   </div>
 </section>

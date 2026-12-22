@@ -1,6 +1,8 @@
 ---
 title: "CUDA Orderbook"
 description: "A GPU pipeline that reconstructs a live limit order book from raw NASDAQ ITCH data and backtests 10,000 trading strategies against it in parallel."
+summary: "Rebuilds a limit order book from raw NASDAQ data and backtests 10,000 strategies on it."
+result: "305M messages reconstructed in 69.5 s on an H100."
 tags: ["CUDA", "C++"]
 github: "https://github.com/MadhavMenon10/CUDA-Orderbook"
 image: "/projects/cuda-orderbook.png"

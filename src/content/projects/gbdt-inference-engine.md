@@ -1,6 +1,8 @@
 ---
 title: "GBDT Inference Engine"
 description: "A from-scratch CUDA inference engine for XGBoost tree ensembles, and a benchmark suite that measures where GPU inference actually beats a well-tuned CPU baseline."
+summary: "From-scratch CUDA inference for XGBoost tree ensembles."
+result: "3.9 to 6.8x faster than XGBoost's C API on single samples."
 tags: ["CUDA", "C++", "Python"]
 github: "https://github.com/MadhavMenon10/gbdt-inference-engine"
 image: "/projects/gbdt-inference-engine.png"

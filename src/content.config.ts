@@ -26,6 +26,10 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** Short version of `description` for the home page card. */
+    summary: z.string().optional(),
+    /** One-line headline result, shown under the summary on the card. */
+    result: z.string().optional(),
     tags: z.array(z.string()).default([]),
     /** Repo URL — shows the GitHub icon on the card. */
     github: z.string().url().optional(),

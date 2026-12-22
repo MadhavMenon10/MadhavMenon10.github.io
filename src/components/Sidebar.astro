@@ -1,0 +1,159 @@
+---
+import { site } from '../data/site';
+import AsciiGpu from './AsciiGpu.astro';
+import NameMark from './NameMark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<!--
+  Pinned beside the content on wide screens. Below that the wrapper dissolves
+  (display: contents), so the intro scrolls away as normal while the section
+  links stick to the top of the window.
+-->
+<header id="top" class="sidebar contents lg:block">
+  <div class="relative pt-8 lg:pt-0">
+    <NameMark variant="side" />
+    <div class="absolute right-0 top-8 lg:top-0"><ThemeToggle /></div>
+
+    <p class="mt-1.5 text-sm text-fg-dim">{site.role}</p>
+    <p class="tagline mt-0.5 text-sm text-fg-dim" set:html={site.tagline} />
+    <p class="mt-4 text-sm leading-relaxed text-fg">{site.bio}</p>
+
+    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+      {
+        site.links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="link"
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <AsciiGpu />
+  </div>
+
+  <nav aria-label="Sections" class="section-nav">
+    <ul class="flex justify-between lg:block">
+      {
+        site.nav.map((item) => (
+          <li class="lg:border-b lg:border-border">
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Mark the section being read. The last one is often too short to reach the
+  // top of the window, so the bottom of the page always selects it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.section-nav a')];
+  const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash));
+
+  const update = () => {
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let current = 0;
+    sections.forEach((s, i) => {
+      if (s && s.getBoundingClientRect().top <= window.innerHeight * 0.3) current = i;
+    });
+    if (atEnd && window.scrollY > 0) current = links.length - 1;
+    links.forEach((a, i) => {
+      if (i === current) {
+        a.setAttribute('aria-current', 'true');
+      } else {
+        a.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+</script>
+
+<style>
+  .tagline :global(a) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-strong);
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+  .tagline :global(a:hover) {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .sidebar :global(.gpu-art) { margin-top: 1.75rem; }
+
+  .section-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    margin: 1.5rem -1.25rem 2rem;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .section-nav a {
+    display: block;
+    padding: 0.75rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--fg-dim);
+    transition: color 0.15s ease;
+  }
+  .section-nav a:hover,
+  .section-nav a[aria-current] { color: var(--fg); }
+  .section-nav a[aria-current] { font-weight: 700; }
+
+  @media (min-width: 1024px) {
+    /* Short windows scroll the sidebar itself rather than cutting it off. The
+       side padding keeps focus rings clear of that scroll box's edge. */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      margin: 0 -0.5rem;
+      padding: 3rem 0.5rem 1.5rem;
+    }
+    /* 69 columns at a 0.6em advance: 0.5rem fills the 21rem column. */
+    .sidebar :global(.ascii) { font-size: 0.5rem; }
+
+    .section-nav {
+      position: static;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      border-bottom: 0;
+      background: none;
+    }
+    .section-nav a { padding: 0.4rem 0; font-size: 0.8rem; }
+  }
+
+  @media (min-width: 1024px) and (max-height: 850px) {
+    .sidebar { padding-top: 2rem; }
+    .sidebar :global(.gpu-art) { display: none; }
+  }
+</style>
