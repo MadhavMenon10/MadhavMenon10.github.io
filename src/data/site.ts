@@ -24,8 +24,8 @@ export interface LinkItem {
    Experience (Experience.astro).
 
    One entry per role, newest first — the list renders in array order, so
-   reorder here to reorder the section. `description` is optional: leave it off
-   and the row shows just the role and organisation.
+   reorder here to reorder the section. `description` is optional: with one, the
+   row expands to show it; without, the row is plain text.
 =========================================================================== */
 export interface ExperienceItem {
   /** Job title or role, e.g. "Software Engineering Intern". */
@@ -42,13 +42,13 @@ export interface ExperienceItem {
 export const experience: ExperienceItem[] = [
   // { role: 'Software Engineer (via Disruption Lab)', org: 'Google', period: 'Sep 2026 — Present' },
   { role: 'Undergraduate Researcher',       org: 'Parallel Programming Lab', period: 'Sep 2026 — Present',
-    description: 'Graph algorithms in Charm++ and GraphTyles on up to 4.8M vertices. 14x speedup on 32 PEs.' },
+    description: "I implement graph algorithms in Charm++ and GraphTyles, and run them on graphs of up to 4.8 million vertices. A graph that big has to be split up, so I distribute its vertices across chare arrays, which are collections of objects that the Charm++ runtime spreads over the available processors. When a vertex on one processor needs to update a vertex on another, it sends the update as an asynchronous entry-method call, and the sender carries on working instead of waiting for a reply. I also cut the graph into more partitions than there are processors, which gives the runtime room to balance the load, and I use reductions to tell when the whole computation has converged. On 32 processing elements, this runs 14 times faster than it does on one." },
   { role: 'Software Engineer Intern',       org: 'Valeo',         period: 'Jun — Aug 2026',
-    description: 'Extended Kalman Filter for IMU and GPS fusion. Cut pitch error by 37%.' },
+    description: "I spent the summer in Chennai working on a problem that sounds simple: working out which way a sensor is tilted while it is moving. A gyroscope drifts over time, and an accelerometer can't tell gravity apart from motion, so neither is reliable by itself. I engineered a 4-state Extended Kalman Filter that combines the gyroscope and accelerometer readings from a Bosch BHI360 with GPS velocity. Measured against an OxTS xNAV650, a survey-grade inertial navigation system, it cut pitch error by 37%. I also had to find out why the previous filter had failed. Going through a 9,000-sample log, I traced it to centripetal acceleration, which was corrupting the attitude estimate 42 seconds before anything triggered. Finally, I tuned the thresholds that decide which readings the filter trusts against a noise floor of 0.91 m/s², which cut its false-rejection duty cycle by 60%." },
   { role: 'Software Engineer',              org: 'Disruption Lab', period: 'Feb 2026 — Present',
-    description: 'RAG pipeline and skill extractor for 100+ courses. Cut manual tagging effort by 98%.' },
+    description: "From February to May 2026 I worked on a platform built around Canvas courses. I built a skill extractor that tags courses with skills aligned to the NACE career-readiness competencies. It handles more than 100 courses in a single API call and cut the manual tagging effort by 98%. Behind the platform is a five-stage retrieval-augmented generation (RAG) pipeline I built with Amazon Bedrock and PostgreSQL's pgvector, served through a FastAPI backend to more than 120 concurrent users. Since September I have been working on Cirq, Google's Python framework for quantum circuits. Large circuits are hard to read as text diagrams, so I added two parameters that let you draw only a range of moments or a subset of qubits. That meant handling gates that cross the edge of the selected region and validating the inputs. I also made circuits of 1,000 moments 24% faster to construct, by replacing recursive generators with iterators that keep their own stack and by simplifying how Cirq finds the earliest moment an operation fits into. Five tests cover every line I changed, for both regular and frozen circuits." },
   { role: 'Software Engineer Intern',       org: 'DigiAlert',     period: 'Jun — Aug 2025',
-    description: 'CloudTrail ingestion pipeline and security dashboard. Cut CSPM tooling costs by 45%.' },
+    description: "I spent summer 2025 in Chennai building cloud security tooling on AWS. The first piece was a pipeline that pulls activity logs from CloudTrail, the AWS service that records what happens in an account. AWS limits its LookupEvents API to two requests per second, so it is easy to fall behind and miss events. I designed the pipeline in Python with boto3 so that each query covers a five-minute window overlapping the one before it, repeated events are dropped by their EventId, and throttled requests back off before retrying. The result was log ingestion with no gaps, even under the limit. The second piece was a Flask dashboard that brings together data from four AWS services and classifies risks against the CIS and NIST security frameworks. It caches results for a limited time so it doesn't keep querying AWS for the same data. The dashboard cut the cost of cloud security posture management (CSPM) tooling by 45%." },
   { role: 'CS 124 Honours Project Manager', org: 'UIUC',          period: 'Feb 2025 — Present' },
 ];
 
