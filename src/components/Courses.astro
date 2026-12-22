@@ -2,11 +2,6 @@
 import Section from './Section.astro';
 import { courses, notes, type CourseEntry } from '../data/site';
 
-interface Props {
-  index: string;
-}
-const { index } = Astro.props;
-
 // Notes and courses spell honours codes differently ("MATH 416H" and
 // "MATH 416 H"), and some notes drop the suffix, so compare without either.
 const key = (code: string) => code.replace(/\s/g, '').replace(/H$/, '');
@@ -34,7 +29,7 @@ const noteLink =
   'shrink-0 font-mono text-[0.7rem] text-accent underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-accent';
 ---
 
-<Section id="courses" title="Courses and notes" index={index}>
+<Section id="courses" title="Courses and notes">
   <!-- Titles never wrap. Two columns only where the longest one fits; on phones
        it drops below its code instead. -->
   <div class="grid gap-x-7 gap-y-7 xl:grid-cols-[minmax(0,1fr)_max-content]">

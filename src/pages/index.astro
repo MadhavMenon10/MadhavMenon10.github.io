@@ -8,20 +8,6 @@ import Courses from '../components/Courses.astro';
 import Writing from '../components/Writing.astro';
 import Footer from '../components/Footer.astro';
 import { experience, awards } from '../data/site';
-
-// Section numbering lives here so it stays contiguous. Experience and Awards
-// drop out entirely while their lists are empty, and the sections after them
-// renumber themselves rather than leaving a hole in the sequence.
-const order = [
-  ...(experience.length ? ['experience'] : []),
-  'projects',
-  ...(awards.length ? ['awards'] : []),
-  'courses',
-  'writing',
-];
-const num = Object.fromEntries(
-  order.map((id, i) => [id, String(i + 1).padStart(2, '0')])
-);
 ---
 
 <Base home>
@@ -31,11 +17,11 @@ const num = Object.fromEntries(
     <Sidebar />
     <div class="min-w-0 lg:pt-12">
       <main id="main">
-        {experience.length > 0 && <Experience index={num.experience} />}
-        <Projects index={num.projects} />
-        {awards.length > 0 && <Awards index={num.awards} />}
-        <Courses index={num.courses} />
-        <Writing index={num.writing} />
+        {experience.length > 0 && <Experience />}
+        <Projects />
+        {awards.length > 0 && <Awards />}
+        <Courses />
+        <Writing />
       </main>
       <Footer class="mt-14 pb-12" />
     </div>

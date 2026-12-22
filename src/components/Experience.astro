@@ -1,14 +1,9 @@
 ---
 import Section from './Section.astro';
 import { experience } from '../data/site';
-
-interface Props {
-  index: string;
-}
-const { index } = Astro.props;
 ---
 
-<Section id="experience" title="Experience" index={index}>
+<Section id="experience" title="Experience">
   <ul class="-mt-3.5 flex flex-col">
     {
       experience.map((item) => {
