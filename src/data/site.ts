@@ -110,8 +110,10 @@ export const awards: AwardItem[] = [
 
    Nested three deep: institution -> group -> course. A group is a semester at
    university or a whole programme at school, so the same shape covers both.
-   Everything renders in array order — newest first — rather than being sorted,
-   because "Fall 2026" and "Cambridge IGCSE" have no common sort key.
+   Institutions and groups render in array order — newest first — because
+   "Fall 2026" and "Cambridge IGCSE" have no common sort key. Within a group,
+   Courses.astro sorts coded courses: CS, PHYS, MATH, then the rest, each from
+   the highest number down.
 =========================================================================== */
 export interface CourseEntry {
   /** Course code, e.g. "CS 374". Omit where the school doesn't use codes. */

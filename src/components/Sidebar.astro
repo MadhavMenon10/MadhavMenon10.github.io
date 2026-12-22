@@ -15,8 +15,8 @@ import ThemeToggle from './ThemeToggle.astro';
     <NameMark variant="side" />
     <div class="absolute right-0 top-8 lg:top-0"><ThemeToggle /></div>
 
-    <p class="mt-1.5 text-sm text-fg-dim">{site.role}</p>
-    <p class="tagline mt-0.5 text-sm text-fg-dim" set:html={site.tagline} />
+    <p class="one-line mt-1.5 text-fg-dim">{site.role}</p>
+    <p class="tagline one-line mt-0.5 text-fg-dim" set:html={site.tagline} />
     <p class="mt-4 text-sm leading-relaxed text-fg">{site.bio}</p>
 
     <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
@@ -90,6 +90,14 @@ import ThemeToggle from './ThemeToggle.astro';
 </script>
 
 <style>
+  /* Role and tagline never wrap: the longest line is about 27em wide, so on
+     narrow phones the text shrinks to fit the column. */
+  .one-line {
+    font-size: min(0.8rem, calc((100vw - 2.5rem) / 28));
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
   .tagline :global(a) {
     color: var(--fg);
     text-decoration: underline;
@@ -139,7 +147,7 @@ import ThemeToggle from './ThemeToggle.astro';
       margin: 0 -0.5rem;
       padding: 3rem 0.5rem 1.5rem;
     }
-    /* 69 columns at a 0.6em advance: 0.5rem fills the 21rem column. */
+    /* 69 columns at a 0.6em advance: 0.5rem fits the 22.5rem column. */
     .sidebar :global(.ascii) { font-size: 0.5rem; }
 
     .section-nav {
