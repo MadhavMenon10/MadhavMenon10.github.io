@@ -164,7 +164,6 @@ export const courses: CourseInstitution[] = [
       },
       {
         label: 'Fall 2026',
-        note: 'Current',
         courses: [
           { code: 'CS 374',   title: 'Intro to Algorithms and Models of Computation' },
           { code: 'CS 411',   title: 'Database Systems' },
