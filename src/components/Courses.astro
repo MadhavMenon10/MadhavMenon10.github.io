@@ -26,7 +26,7 @@ const taken = new Set(
 const otherNotes = notes.filter((n) => n.pdf && !taken.has(key(n.code)));
 
 const noteLink =
-  'shrink-0 font-mono text-[0.7rem] text-accent underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-accent';
+  'ml-3 shrink-0 font-mono text-[0.7rem] text-accent underline decoration-border-strong underline-offset-[3px] transition-colors hover:decoration-accent';
 ---
 
 <Section id="courses" title="Courses and notes">
