@@ -15,7 +15,8 @@ import { experience, awards } from '../data/site';
     class="mx-auto w-full max-w-2xl px-5 lg:grid lg:max-w-[80rem] lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-x-14 lg:px-8"
   >
     <Sidebar />
-    <div class="min-w-0 lg:pt-12">
+    <!-- 3.5rem centres the first heading on the avatar beside it. -->
+    <div class="min-w-0 lg:pt-14">
       <main id="main">
         {experience.length > 0 && <Experience />}
         <Projects />
