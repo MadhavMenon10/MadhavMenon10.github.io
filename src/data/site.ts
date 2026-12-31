@@ -56,7 +56,10 @@ Since September, I've been contributing to Google's Cirq, a Python framework for
     description: `I spent the summer in Chennai building cloud security tools on AWS. One part of my work was a Python pipeline that collects activity logs from CloudTrail, AWS's service for recording activity across an account. The main challenge was that its LookupEvents API allows only two requests per second, making it easy for an ingestion system to fall behind. I designed the pipeline to query overlapping five-minute windows, remove duplicate events using their EventIds, and back off before retrying throttled requests. This allowed it to collect logs without gaps while staying within AWS's rate limit.
 
 I also built a Flask dashboard that brings together data from four AWS services and identifies security risks against the CIS and NIST frameworks. To avoid repeatedly making the same AWS requests, I added caching with a limited lifetime for each result. Together, these tools reduced the cost of cloud security posture management (CSPM) tooling by 45%.` },
-  { role: 'CS 124 Honours Project Manager', org: 'UIUC',          period: 'Feb 2025 — Present' },
+  { role: 'CS 124 Honours Project Manager', org: 'UIUC',          period: 'Feb 2025 — Present',
+    description: `I manage a group of students over the semester as they work on a project of their choice. We meet in person every week for a sprint meeting, where I check in on the team's progress and we create action items for that sprint. I also help them showcase their work at their midterm and final presentations.
+
+Outside of my team, I attend weekly in-person staff meetings and develop machine projects (MPs) for the class.` },
 ];
 
 /* ===========================================================================
